@@ -123,7 +123,19 @@ const PAYMENT_PLANS: Record<string, PaymentPlan> = {
 };
 const EMAIL_FROM = "RPWallet <noreply@rpwallet.app>";
 
-const app = new Hono<HonoEnv>();
+// On Vercel the API is mounted at /_api and receives the full original path,
+// so strip that prefix to keep routes like /health matching.
+const VERCEL_API_PREFIX = "/_api";
+
+const app = new Hono<HonoEnv>({
+  getPath: (request) => {
+    const { pathname } = new URL(request.url);
+    if (pathname === VERCEL_API_PREFIX || pathname.startsWith(`${VERCEL_API_PREFIX}/`)) {
+      return pathname.slice(VERCEL_API_PREFIX.length) || "/";
+    }
+    return pathname;
+  },
+});
 
 app.use("*", async (c, next) => {
   const middleware = cors({

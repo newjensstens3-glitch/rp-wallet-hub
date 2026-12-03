@@ -24,9 +24,15 @@
   },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/_api/(.*)",
       "destination": {
         "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "hub"
       }
     }
   ]
